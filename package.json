@@ -22,7 +22,7 @@
     "diag": "node test/diag.js 1",
     "config:generate": "node scripts/config.cjs",
     "config:check": "node scripts/config.cjs --check",
-    "check": "node scripts/config.cjs --check && node test/structure.check.js && node test/config.test.js && node test/build.test.js",
+    "check": "node scripts/config.cjs --check && node test/structure.check.js && node test/config.test.js && node test/storage.test.js && node test/build.test.js",
     "build": "node scripts/build.cjs",
     "test:equivalence": "node test/refactor-equivalence.js",
     "test:ci": "npm run check && npm test && npm run test:animation && npm run test:difficulty && npm run test:enemies && npm run test:mechanics-mutation"

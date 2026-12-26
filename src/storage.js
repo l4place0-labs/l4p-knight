@@ -8,9 +8,11 @@
 const C = window.ZERO_CORE;
 
 /* ---------- 每日挑战：日期 → 固定种子 + 修改器 ---------- */
-const _d = new Date();
-const todayStr = _d.getFullYear() + '-' + String(_d.getMonth() + 1).padStart(2, '0') + '-' + String(_d.getDate()).padStart(2, '0');
-const today = C.dailyForDate(todayStr);
+function today() {
+  const now = new Date();
+  const date = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  return C.dailyForDate(date);
+}
 
 /* 历史纪录（localStorage，file:// 下同样可用） */
 const store = {
@@ -63,25 +65,27 @@ function startChipId() {
 }
 
 /* 今日排行榜第一名（无记录返回 null） */
-function dailyBest(difficulty='standard') { const l = dStore.get()[today.date + ':' + difficulty]; return l && l.length ? l[0] : null; }
+function dailyBest(difficulty='standard', date=today().date) {
+  const list = dStore.get()[date + ':' + difficulty];
+  return list && list.length ? list[0] : null;
+}
 
 /* 结算写入每日排行，返回名次（G 仅用于取英雄名） */
 function recordDaily(es, G) {
   const b = dStore.get();
-  const key = today.date + ':' + G.difficultyId;
+  const key = (G.daily?.date || today().date) + ':' + G.difficultyId;
   const list = b[key] || [];
   const entry = { score: es.stats.score, time: +es.stats.time.toFixed(1), kills: es.stats.kills,
     hero: (C.HEROES[G.heroId] || C.HEROES.vanguard).name, rating: es.stats.rating, difficulty: G.difficultyId };
   list.push(entry);
   list.sort((x, y) => y.score - x.score);
-  const rank = list.indexOf(entry) + 1;   // 挤出前 5 则记 0（未上榜）
   b[key] = list.slice(0, 5);
   dStore.set(b);
-  return rank;
+  return b[key].indexOf(entry) + 1; // 榜外成绩返回 0
 }
 
 window.ZERO_STORAGE = {
-  today,
+  get today() { return today(); },
   getRecords: store.get, setRecords: store.set,   // zp_records
   getDaily: dStore.get, setDaily: dStore.set,     // zp_daily
   getMeta: meta.get, setMeta: meta.set,           // zp_meta

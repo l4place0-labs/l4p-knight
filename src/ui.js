@@ -62,6 +62,8 @@ function init(d) {
     deps.setDifficulty(difficultySelect.value); describeDifficulty(); buildDailyPanel(); AUDIO.play('ui');
   });
   showRecords();
+  window.addEventListener('focus', buildDailyPanel);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) buildDailyPanel(); });
   buildDailyPanel();
   buildChipSlot();
 }
@@ -82,7 +84,7 @@ function buildDailyPanel() {
   elDate.textContent = today.date + ' · ' + today.seed;
   document.getElementById('dailyMods').innerHTML = today.mods.map(m =>
     '<div class="dailyMod"><b>▍' + m.name + '</b>' + m.desc + '</div>').join('');
-  const best = STORAGE.dailyBest(deps.getDifficulty());
+  const best = STORAGE.dailyBest(deps.getDifficulty(), today.date);
   document.getElementById('dailyBest').textContent = best
     ? ('今日最佳 ' + best.score + ' 分 · ' + best.hero)
     : '今日暂无记录 · 虚位以待';
@@ -213,7 +215,7 @@ function showEnd(es, daily) {
     ui.endStats.innerHTML +=
       '<span>每日挑战</span><b>' + G.daily.name + '</b>' +
       '<span>每日排行</span><b>' + (daily.rank ? '第 ' + daily.rank + ' 名' : '未上榜') + '</b>' +
-      '<span>今日最佳</span><b>' + (daily.best ? daily.best.score : '—') + '</b>';
+      '<span>当日最佳</span><b>' + (daily.best ? daily.best.score : '—') + '</b>';
   }
   ui.endChips.textContent =
     (es.stats.chips.length ? '晶片：' + es.stats.chips.join('、') : '晶片：无') +
